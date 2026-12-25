@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.07616](https://hexagonmath.org/2612.07616).
 
 In a tournament every player plays every other player once, and there are no draws. Look at a chain of players in which
 each one beat the next one. The chain is called minimal if there is no shortcut: nobody in it beat a later player of the
