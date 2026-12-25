@@ -1,0 +1,25 @@
+name: check the statements for small tournaments and the steps of the proofs
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python-version: ["3.8", "3.x"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check all small tournaments and bipartite tournaments and the sharp examples
+        run: python3 verify.py
+      - name: Carry out the proofs and test the paths that they name
+        run: python3 second_check.py

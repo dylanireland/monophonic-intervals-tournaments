@@ -1,0 +1,640 @@
+% Strong tournaments split into two monophonic interval sets, and hull sets of bipartite tournaments. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Strong tournaments split into two monophonic interval sets, and hull sets of bipartite tournaments}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.4in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{question}{Question}
+
+\newcommand{\Rx}{R_x}
+\newcommand{\Lx}{L_x}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Monophonic interval sets and hull sets]{Strong tournaments split into two monophonic interval sets, and hull sets of bipartite tournaments}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{05C20, 05C38, 52A01}
+\keywords{strong tournament, bipartite tournament, minimal path, monophonic convexity, interval number, hull number}
+
+\begin{document}
+
+\begin{abstract}
+A directed path is minimal if no arc goes from one of its vertices to a later one that is not the next. A set $S$ of vertices of a
+directed graph is an interval set if every vertex outside $S$ lies on a minimal path between two vertices of $S$, and a hull set if
+one reaches all vertices by repeating this step. We prove that the vertex set of every strong tournament with $n\ge4$ vertices is the
+union of two disjoint interval sets. So one of them has at most $\lfloor n/2\rfloor$ vertices, which answers a question asked by
+Ara\'ujo, Maia, Marcilon, Nisse and Sampaio in 2026. This bound is best possible for every $n\ge4$. Every vertex lies in an interval
+set with at most $\lceil n/2\rceil$ vertices, and this is best possible, too. The proof removes a minimal set of vertices such that the
+rest is not strong. Any vertex of the first strong component of the rest and any vertex of the last one together cover all removed
+vertices. The same authors left the complexity of the least size of a hull set of a bipartite tournament open. We show that it can be
+read off from the degrees. If $F$ is the set of sources and sinks, it is $2$ if $F$ is empty, $|F|$ if there are sources and sinks in
+the same part or if $F$ contains all vertices, and $|F|+1$ otherwise.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection*{Minimal paths and interval sets}
+
+All graphs in this paper are finite directed graphs with at most one arc between any two vertices. We write $u\to v$, and say that
+$u$ \emph{dominates} $v$, if there is an arc from $u$ to $v$. All paths are directed, and their vertices are distinct. A path
+$v_1,v_2,\dots,v_k$ is \emph{minimal} if there is no arc from $v_i$ to $v_j$ with $i<j-1$. A \emph{tournament} is a graph with exactly
+one arc between any two vertices. A path in a tournament is minimal if and only if $v_j\to v_i$ whenever $j\ge i+2$. So it goes forward
+step by step, and all other arcs between its vertices go back.
+
+A set $S$ of vertices \emph{covers} a vertex $v$ if $v$ is in $S$ or lies on a minimal path whose two ends are different vertices
+of $S$. An \emph{interval set} is a set that covers all vertices of the graph, and the \emph{interval number} $i(T)$ of a graph $T$ is the
+least number of vertices in an interval set. These notions were introduced by Ara\'ujo, Maia, Marcilon, Nisse and Sampaio \cite{AMMNS}
+under the name of monophonic directed convexity.
+
+Figure~\ref{fig:six} shows a tournament with six vertices. All arcs go from left to right, except $4\to1$ and $6\to4$. The set
+$\{1,4,6\}$ is an interval set, because $1,2,4$ and $1,3,4$ and $4,5,6$ are minimal paths. There are longer minimal paths. One of them
+is $5,6,4,1,2$: here $5\to6\to4\to1\to2$, and all other arcs between these vertices go from left to right, so they go back along the path.
+Therefore $\{2,3,5\}$ is an interval set, too. Two vertices are not enough. We will see in Lemma~\ref{lem:free} that each of the
+vertices $2$, $3$ and $5$ is an inner vertex of only one minimal path, namely of $1,2,4$ or $1,3,4$ or $4,5,6$. So a set that covers
+$2$ and $3$ contains $1$ and $4$, or $2$ and $3$, and a set that covers $5$ contains $5$, or $4$ and $6$. Hence $i(T)=3$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth]
+\foreach \i in {1,4,6}
+  \node[circle,draw,fill=black!25,inner sep=2.5pt] (a\i) at (1.15*\i,0) {$\i$};
+\foreach \i in {2,3,5}
+  \node[circle,draw,inner sep=2.5pt] (a\i) at (1.15*\i,0) {$\i$};
+\draw[->] (a4) to[bend right=40] (a1);
+\draw[->] (a6) to[bend right=40] (a4);
+\foreach \i in {2,3,5}
+  \node[circle,draw,fill=black!25,inner sep=2.5pt] (b\i) at (1.15*\i+8,0) {$\i$};
+\foreach \i in {1,4,6}
+  \node[circle,draw,inner sep=2.5pt] (b\i) at (1.15*\i+8,0) {$\i$};
+\draw[->,thick] (b5) -- (b6);
+\draw[->,thick] (b6) to[bend right=40] (b4);
+\draw[->,thick] (b4) to[bend right=40] (b1);
+\draw[->,thick] (b1) -- (b2);
+\end{tikzpicture}
+\caption{A strong tournament with six vertices. Left: the two arcs that go from right to left, and the interval set $\{1,4,6\}$. All
+arcs that are not drawn go from left to right. Right: the minimal path $5,6,4,1,2$ and the interval set $\{2,3,5\}$. The two sets are
+disjoint and together contain all vertices.}
+\label{fig:six}
+\end{figure}
+
+The interval number can be as small as $2$ for every $n\ge3$: if $v_i\to v_{i+1}$ for $1\le i<n$, and all other arcs go from the larger
+to the smaller index, then the path $v_1,\dots,v_n$ is minimal, and $\{v_1,v_n\}$ is an interval set. How large can it be?
+
+\subsection*{Interval sets of strong tournaments}
+
+A graph is \emph{strong} if there is a path from every vertex to every other vertex. For a minimal path $v_1,\dots,v_k$ of a tournament
+with $k\ge3$ we have $v_k\to v_1$, so all its vertices lie in one strong component. Hence the interval number of a tournament is the sum
+of the interval numbers of its strong components \cite[Lemma 6]{AMMNS}, and it is enough to study strong tournaments. For every
+$\ell\ge1$ the authors of \cite{AMMNS} give a strong tournament with $n=4\ell$ vertices and interval number $n/2$ \cite[Theorem
+10]{AMMNS}, see also \cite[Section 4.1]{CCJ}. They show that it is NP-complete to decide whether the interval number of a strong
+tournament is at most $2$ \cite[Theorem 14]{AMMNS}, and they ask the following.
+
+\begin{question}[{\cite[Question 12]{AMMNS}}]
+Is the bound $i(T)\le\lfloor n/2\rfloor$ valid for every strong tournament $T$ with $n\ge4$ vertices?
+\end{question}
+
+The condition $n\ge4$ is necessary, because the directed triangle has interval number $2$. We prove a stronger statement.
+
+\begin{theorem}\label{thm:split}
+The vertex set of every strong tournament with $n\ge4$ vertices is the union of two disjoint interval sets.
+\end{theorem}
+
+In Figure~\ref{fig:six} the sets $\{1,4,6\}$ and $\{2,3,5\}$ have this property. The complement of a smallest interval set need not be an interval
+set: in the same tournament $\{1,4,5\}$ is an interval set, because $5,6,4$ is a minimal path, but $\{2,3,6\}$ does not cover $5$. One of the two sets in
+Theorem~\ref{thm:split} has at most half of the vertices. So the answer to the question is yes.
+
+\begin{corollary}\label{cor:half}
+Every strong tournament with $n\ge4$ vertices has an interval set with at most $\lfloor n/2\rfloor$ vertices.
+\end{corollary}
+
+We can also prescribe one vertex of the interval set.
+
+\begin{theorem}\label{thm:through}
+Every vertex of a strong tournament with $n$ vertices lies in an interval set with at most $\lceil n/2\rceil$ vertices.
+\end{theorem}
+
+Both bounds are best possible for every $n\ge4$, not only for the multiples of $4$.
+
+\begin{theorem}\label{thm:sharp}
+For every $n\ge4$ there is a strong tournament $T_n$ with $n$ vertices such that every interval set of $T_n$ has at least $\lfloor
+n/2\rfloor$ vertices, and some vertex of $T_n$ lies in no interval set with fewer than $\lceil n/2\rceil$ vertices.
+\end{theorem}
+
+\begin{corollary}\label{cor:all}
+Let $T$ be a tournament whose strong components have $n_1,\dots,n_r$ vertices. Then $i(T)\le g(n_1)+\dots+g(n_r)$, where $g(1)=1$,
+$g(3)=2$, and $g(m)=\lfloor m/2\rfloor$ for $m\ge4$. For all positive integers $n_1,\dots,n_r$ different from $2$ there is a tournament with
+equality.
+\end{corollary}
+
+\begin{proof}
+The bound follows from Corollary~\ref{cor:half} and \cite[Lemma 6]{AMMNS}. For equality take single vertices, directed triangles and
+the tournaments $T_m$ as components, and let every vertex of an earlier component dominate every vertex of a later one.
+\end{proof}
+
+\subsection*{Hull sets of bipartite tournaments}
+
+A set of vertices is \emph{convex} if it covers no vertex outside of it. The \emph{hull} of a set $S$ is the smallest convex set that
+contains $S$. We get it by repeating the step from a set to the set of all covered vertices. If the hull of $S$ contains all vertices,
+then $S$ is a \emph{hull set}, and the \emph{hull number} is the least number of vertices in a hull set. In a strong tournament any two
+vertices form a hull set, and so the hull number of a tournament is easy to compute \cite[Lemma 7 and Theorem 9]{AMMNS}.
+
+A graph is \emph{bipartite} if its vertices can be divided into two \emph{parts} such that there is no arc inside a part. It is a
+\emph{bipartite tournament} if both parts are not empty and there is exactly one arc between any two vertices of different parts. The
+complexity of the hull number was left open for bipartite graphs and for bipartite tournaments \cite[Section 7]{AMMNS}. The public
+collection \cite{OMR} contains a proof that the problem is NP-complete for bipartite graphs, and notes that the case of bipartite
+tournaments remains open. (It also contains a proof that the interval number for induced paths is NP-complete, which was another question
+of \cite{AMMNS}.) For bipartite tournaments there is a simple formula. A \emph{source} is a vertex that no vertex dominates, and a
+\emph{sink} is a vertex that dominates no vertex. A source dominates all vertices of the other part, so all sources lie in the same part,
+and so do all sinks.
+
+\begin{theorem}\label{thm:hull}
+Let $B$ be a bipartite tournament, and let $F$ be the set of all its sources and sinks.
+\begin{enumerate}
+\item[(a)] If $F$ is empty, then the hull number of $B$ is $2$.
+\item[(b)] If $F$ contains all vertices of $B$, or if there are sources and sinks and they lie in the same part, then the hull number of
+$B$ is $|F|$.
+\item[(c)] In all other cases the hull number of $B$ is $|F|+1$.
+\end{enumerate}
+\end{theorem}
+
+So the hull number of a bipartite tournament can be read off from the numbers of arcs that enter and leave its vertices.
+
+\subsection*{The idea of the proof of Theorem~\ref{thm:split}}
+
+Remove vertices from $T$ until the rest is no longer strong, but not more than necessary, and let $X$ be the set of the removed
+vertices. The strong components of the rest can be put in a row such that all arcs between different components go from left to right.
+Let $A$ be the first and $Z$ the last component. Every vertex $x$ in $X$ has an arc to $A$ and an arc from $Z$, because otherwise there
+was no need to remove it. So from any vertex of $Z$ we can go through $x$ to any vertex of $A$, and a shortest way of this kind is a
+minimal path, because all arcs between $A$ and $Z$ go from $A$ to $Z$, that is, back (Figure~\ref{fig:cut}). Therefore any vertex of $A$
+together with any vertex of $Z$ covers the whole set $X$.
+
+By induction $A$ is the union of two disjoint interval sets, and so is $Z$. We join each part of $A$ with one part of $Z$. This gives two sets, and each
+of them covers $A$, $Z$ and $X$. Then we add the vertices of $X$ and of the components between $A$ and $Z$ in such a way that both sets cover these
+components, too. The theorem is false for components with one or three vertices. But with paths through $x$ even fewer vertices of such a component are
+enough to cover it, and only a few small cases have to be treated by hand. The minimal paths that we need are listed in Table~\ref{tab:paths}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+We use four simple facts. The first three hold for every graph $T$.
+
+\emph{Subgraphs.} Let $T[U]$ be the subgraph induced by a set $U$ of vertices. A minimal path of $T[U]$ is a minimal path of
+$T$. So a set that contains an interval set of $T[U]$ covers $U$ in $T$. In particular, a set that contains an interval set of $T$ is
+an interval set of $T$.
+
+\emph{Duality.} If we reverse all arcs, then strong graphs stay strong, and a minimal path, read backwards, is again a minimal
+path. So the interval sets and the hull sets stay the same. The \emph{dual} of a statement is what we get from it by reversing all arcs.
+
+\emph{Shortest paths.} A shortest path in $T[U]$ from a set $P$ to a vertex $s$ is minimal, and only its first vertex lies in $P$,
+because otherwise there would be a shorter one. The same is true for a shortest path from a vertex to a set $P$, with the last vertex.
+
+\emph{Triangles.} In a directed triangle $u\to v\to w\to u$ the path $u,v,w$ is minimal. So $\{u,w\}$ is an interval set, and by symmetry any
+two vertices of the triangle form an interval set. All strong tournaments with three vertices are directed triangles, and there is no
+strong tournament with two vertices.
+
+\section{Minimal cuts}\label{sec:cuts}
+
+Let $T$ be a strong tournament with $n\ge4$ vertices. A \emph{cut} is a set $X$ of vertices such that $T-X$ has at least two vertices and is
+not strong. For example, the complement of any two vertices is a cut. The empty set is not a cut. We call a cut $X$ \emph{minimal} if
+$X\setminus\{x\}$ is not a cut for any $x\in X$. A cut with the smallest number of vertices has this property, so there are minimal
+cuts. For example, $\{4\}$ is a minimal cut of the tournament in Figure~\ref{fig:six}.
+
+From now on let $X$ be a minimal cut. The strong components of $T-X$ can be numbered $C_1,\dots,C_r$, with $r\ge2$, such that for $i<j$
+every vertex of $C_i$ dominates every vertex of $C_j$. Put
+\[
+  A=C_1,\qquad M=C_2\cup\dots\cup C_{r-1},\qquad Z=C_r,\qquad a=|A|,\qquad z=|Z| .
+\]
+In the example we have $A=\{1\}$, $M=\{2,3,5\}$ and $Z=\{6\}$. The set $M$ may be empty. The tournaments $T[A]$ and $T[Z]$ are strong, every
+vertex of $A$ dominates every vertex of $M\cup Z$, and every vertex of $M$ dominates every vertex of $Z$. For $x\in X$ let
+\[
+  A^+(x)=\{v\in A: x\to v\},\qquad Z^-(x)=\{v\in Z: v\to x\} .
+\]
+If all arcs are reversed, then $X$ is still a minimal cut and $M$ stays the same, but $A$ and $Z$ change places, and so do $A^+(x)$ and
+$Z^-(x)$.
+
+\begin{lemma}\label{lem:nonempty}
+For every $x\in X$ the sets $A^+(x)$ and $Z^-(x)$ are not empty.
+\end{lemma}
+
+\begin{proof}
+Since $X\setminus\{x\}$ is not a cut, the tournament on $A\cup M\cup Z\cup\{x\}$ is strong. So it has an arc that enters $A$ from outside. This
+arc comes from $x$, because $A$ dominates $M\cup Z$. The second statement is dual to the first one.
+\end{proof}
+
+For $x\in X$ and $s\in A$ let $\Rx(s)$ be a shortest path in $T[A]$ from the set $A^+(x)$ to $s$. It exists because $T[A]$ is strong. Its
+first vertex is dominated by $x$, and all its other vertices dominate $x$. If $s\in A^+(x)$, then the path consists of $s$ alone. Dually,
+for $t\in Z$ let $\Lx(t)$ be a shortest path in $T[Z]$ from $t$ to the set $Z^-(x)$. Its last vertex dominates $x$, and $x$ dominates all
+its other vertices.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth]
+\draw (0,0) ellipse (1.9 and 0.95);
+\draw (5,0) ellipse (1.1 and 0.95);
+\draw (10,0) ellipse (1.9 and 0.95);
+\node at (0,-1.25) {$A$};
+\node at (5,-1.25) {$M$};
+\node at (10,-1.25) {$Z$};
+\draw[->,line width=1.6pt] (2.1,-0.3) -- (3.7,-0.3);
+\draw[->,line width=1.6pt] (6.3,-0.3) -- (7.9,-0.3);
+\node[circle,draw,inner sep=2.5pt] (x) at (5,1.8) {$x$};
+\node[circle,fill=black,inner sep=1.5pt] (t) at (11.1,-0.25) {};
+\node[circle,fill=black,inner sep=1.5pt] (q) at (9.1,0.35) {};
+\node[circle,fill=black,inner sep=1.5pt] (p) at (0.9,0.35) {};
+\node[circle,fill=black,inner sep=1.5pt] (s) at (-1.1,-0.25) {};
+\node at (11.1,-0.55) {$t$};
+\node at (-1.1,-0.55) {$s$};
+\draw[->,dashed] (t) -- (q);
+\draw[->] (q) to[bend right=12] (x);
+\draw[->] (x) to[bend right=12] (p);
+\draw[->,dashed] (p) -- (s);
+\node at (10,-0.35) {$\Lx(t)$};
+\node at (0,-0.35) {$\Rx(s)$};
+\end{tikzpicture}
+\caption{A minimal cut. The vertex $x$ is one of the removed vertices. The thick arrows stand for all arcs between the sets, and
+all arcs between $A$ and $Z$ go from $A$ to $Z$. The path from $t$ through $x$ to $s$ is minimal.}
+\label{fig:cut}
+\end{figure}
+
+\begin{lemma}\label{lem:paths}
+Let $x\in X$, $s\in A$, $t\in Z$, $y\in M$, $p\in A^+(x)$ and $q\in Z^-(x)$. The paths in Table~\ref{tab:paths} are minimal.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cllllc}
+\toprule
+row & path & from & to & condition & dual row\\
+\midrule
+$1$ & $\Lx(t),\ x,\ \Rx(s)$ & $Z$ & $A$ & none & $1$\\
+$2$ & $\Lx(t),\ x,\ y$ & $Z$ & $M$ & $x\to y$ & $4$\\
+$3$ & $\Lx(t),\ x,\ p,\ y$ & $Z$ & $M$ & $y\to x$ & $5$\\
+$4$ & $y,\ x,\ \Rx(s)$ & $M$ & $A$ & $y\to x$ & $2$\\
+$5$ & $y,\ q,\ x,\ \Rx(s)$ & $M$ & $A$ & $x\to y$ & $3$\\
+$6$ & $p,\ v,\ x$ & $A$ & $x$ & $v\in M\cup Z$ and $v\to x$ & $7$\\
+$7$ & $x,\ v,\ q$ & $x$ & $Z$ & $v\in A\cup M$ and $x\to v$ & $6$\\
+\bottomrule
+\end{tabular}
+\caption{Minimal paths through $x$ or from $x$, for all $s\in A$, $t\in Z$, $y\in M$, $p\in A^+(x)$, $q\in Z^-(x)$.}
+\label{tab:paths}
+\end{table}
+
+\begin{proof}
+By duality it is enough to look at rows 1, 2, 3 and 6. These are paths: the last vertex of $\Lx(t)$ dominates $x$, the vertex $x$ dominates
+$p$ and the first vertex of $\Rx(s)$, and $p$ dominates $y$ and $v$, because $A$ dominates $M\cup Z$.
+
+We show that all other arcs go back. Inside $\Lx(t)$ and $\Rx(s)$ this holds because these are shortest paths. The vertex $x$ dominates all
+vertices of $\Lx(t)$ except the last one, and all vertices of $\Rx(s)$ except the first one dominate $x$. In rows 1, 2 and 3 the vertices in
+$Z$ come first, and they are dominated by all vertices in $A\cup M$. What remains is the pair $x,y$ in row 3, where $y\to x$, and the pair $p,x$ in
+row 6, where $x\to p$.
+\end{proof}
+
+\begin{lemma}\label{lem:covers}
+Let $S$ be a set of vertices and $x\in X$.
+\begin{enumerate}
+\item[(C1)] If $S$ meets two of the three sets $A$, $M$ and $Z$, then $S$ covers $X$.
+\item[(C2)] If $S$ contains $s\in A$ and a vertex of $\{x\}\cup M\cup Z$, then $S$ covers all vertices of $\Rx(s)$.
+\item[(C3)] If $S$ meets $Z$ and contains a vertex $y\in M$ with $y\to x$, then $S$ covers $A^+(x)$.
+\item[(C4)] If $S$ contains $x$ and a vertex of $A^+(x)$, then $S$ covers all vertices of $M\cup Z$ that dominate $x$.
+\end{enumerate}
+The dual statements are also true. For (C3) and (C4) they are as follows.
+\begin{enumerate}
+\item[(C3*)] If $S$ meets $A$ and contains a vertex $y\in M$ with $x\to y$, then $S$ covers $Z^-(x)$.
+\item[(C4*)] If $S$ contains $x$ and a vertex of $Z^-(x)$, then $S$ covers all vertices of $A\cup M$ that $x$ dominates.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All paths in rows 1 to 5 contain $x$. Row 1 gives (C1) for $A$ and $Z$, rows 2 and 3 give it for $M$ and $Z$, and rows 4 and 5 for $M$ and $A$.
+Statement (C2) follows from rows 1, 4 and 5 and from the part $x,\Rx(s)$ of row 1. Row 3 with all $p\in A^+(x)$ gives (C3), and row 6 gives (C4).
+\end{proof}
+
+\begin{lemma}\label{lem:parts}
+Let $x\in X$. If $a\ge4$, suppose that Theorem~\ref{thm:split} holds for $T[A]$. Then $A$ is the union of two disjoint sets $A^*(x)$ and $A'(x)$ with
+the following properties.
+\begin{enumerate}
+\item[(P1)] The set $A'(x)$ covers $A$, and it contains a vertex of $A^+(x)$.
+\item[(P2)] Let $S$ be a set that contains $A^*(x)$ and a vertex of $\{x\}\cup M\cup Z$. If $S$ covers $A^+(x)$, then $S$ covers $A$.
+\item[(P3)] If $a\ge4$, then $A^*(x)$ covers $A$.
+\item[(P4)] If $a=3$, then $A^*(x)$ consists of one vertex $s$. If moreover $A^+(x)$ has only one vertex, then $\Rx(s)$ contains all vertices of $A$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $a\ge4$. Then $A$ is the union of two disjoint interval sets of $T[A]$. By Lemma~\ref{lem:nonempty} at least one of them contains a vertex of
+$A^+(x)$. We call this one $A'(x)$, and the other one $A^*(x)$. Both of them cover $A$.
+
+If $a=1$, then $A=A^+(x)$ by Lemma~\ref{lem:nonempty}. We take $A'(x)=A$ and let $A^*(x)$ be empty.
+
+Let $a=3$. We take $A^*(x)=\{s\}$ and $A'(x)=A\setminus\{s\}$ for the following vertex $s$. If $A^+(x)=A$, then $s$ is any vertex of $A$. If only one
+vertex of $A$ is outside $A^+(x)$, then $s$ is this vertex. Otherwise $A^+(x)=\{p\}$ by Lemma~\ref{lem:nonempty}, and we name the other two vertices such
+that $p\to r\to s\to p$. The only path in $T[A]$ from $p$ to $s$ is $p,r,s$. So $\Rx(s)$ contains all vertices of $A$, which gives (P4). In all
+three cases $A'(x)$ contains a vertex of $A^+(x)$, and it covers $A$, because it consists of two vertices of a directed triangle. Moreover every vertex
+of $A$ is in $A^+(x)$ or on the path $\Rx(s)$. So (P2) follows from (C2).
+\end{proof}
+
+For $Z$ we define $Z^*(x)$ and $Z'(x)$ in the dual way, with $Z^-(x)$ and $\Lx$ in place of $A^+(x)$ and $\Rx$. We use the names (P1) to (P4) also for
+the dual properties.
+
+\section{Proof of Theorem~\ref{thm:split}}\label{sec:proof}
+
+We use induction on $n$. Let $n\ge4$, and suppose that the theorem holds for all strong tournaments with at least four and fewer than $n$ vertices. Let
+$X$ be a minimal cut, with the notation of Section~\ref{sec:cuts}. Lemma~\ref{lem:parts} gives us the sets $A^*(x)$, $A'(x)$, $Z^*(x)$ and $Z'(x)$ for every
+$x\in X$. In each case we name two disjoint sets $S_1$ and $S_2$ whose union contains all vertices, and we show that each of them covers all vertices.
+
+\subsection*{Case 1} Some $x\in X$ dominates all vertices of $M$, and $M$ is not empty or $z\ge4$. (If $M$ is empty, the first condition is true for every
+$x\in X$.) We take
+\[
+  S_1=A^*(x)\cup Z'(x)\cup X,\qquad S_2=A'(x)\cup Z^*(x)\cup M .
+\]
+The set $S_1$ covers $Z$ by (P1). It contains $x$ and a vertex of $Z^-(x)$, so it covers $A^+(x)$ and $M$ by (C4*). Then it covers $A$ by (P2). The set
+$S_2$ covers $A$ by (P1). If $M$ is not empty, then $S_2$ meets $A$ and $M$. So it covers $X$ by (C1) and $Z^-(x)$ by (C3*), and then $Z$ by (P2). If $M$ is
+empty, then $z\ge4$, and $S_2$ covers $Z$ by (P3). In particular $A'(x)$ and $Z^*(x)$ are not empty, so $S_2$ covers $X$ by (C1).
+
+If some $x\in X$ is dominated by all vertices of $M$, and $M$ is not empty or $a\ge4$, we take the dual sets.
+
+\subsection*{Case 2} The set $M$ is not empty, and no vertex of $X$ dominates all vertices of $M$ or is dominated by all of them.
+
+Let $x$ be any vertex of $X$. Then $M$ is the union of $M^-=\{y\in M: y\to x\}$ and $M^+=\{y\in M: x\to y\}$, and both sets are not empty.
+
+(a) Suppose that $y\to y'$ for some $y\in M^-$ and $y'\in M^+$. We take
+\[
+  S_1=A'(x)\cup Z'(x)\cup\{x\},\qquad S_2=A^*(x)\cup Z^*(x)\cup M\cup(X\setminus\{x\}) .
+\]
+The set $S_1$ covers $A$ and $Z$ by (P1) and $X$ by (C1). It contains $x$, a vertex of $A^+(x)$ and a vertex of $Z^-(x)$, so it covers $M$ by (C4) and
+(C4*). For $S_2$ let $w\in A^+(x)$ and $q\in Z^-(x)$. The path $y',q,x,w,y$ is minimal. Indeed we have $y'\to q\to x\to w\to y$, and the other arcs are
+$x\to y'$, $w\to y'$, $y\to y'$, $w\to q$, $y\to q$ and $y\to x$. So $S_2$ covers $x$, $A^+(x)$ and $Z^-(x)$. Since it meets $M$, it covers $A$ and $Z$ by
+(P2). In the example of Figure~\ref{fig:six} with $X=\{4\}$ we have $M^-=\{2,3\}$ and $M^+=\{5\}$, the path is $5,6,4,1,2$, and we get the two sets of the
+figure.
+
+(b) Suppose that $y'\to y$ for all $y\in M^-$ and $y'\in M^+$. We take
+\[
+  S_1=A^*(x)\cup Z'(x)\cup M^-\cup X,\qquad S_2=A'(x)\cup Z^*(x)\cup M^+ .
+\]
+The set $S_1$ covers $Z$ by (P1). It meets $Z$ and $M^-$, so it covers $A^+(x)$ by (C3), and then $A$ by (P2). Let $y'\in M^+$, and take $y\in M^-$ and a
+vertex $q$ of $Z^-(x)$ in $Z'(x)$. The path $q,x,y',y$ is minimal, because $q\to x\to y'\to y$, and the other arcs are $y'\to q$, $y\to q$ and $y\to x$.
+So $S_1$ covers $M^+$.
+
+The set $S_2$ covers $A$ by (P1). It meets $A$ and $M^+$, so it covers $X$ by (C1) and $Z^-(x)$ by (C3*), and then $Z$ by (P2). Let $y\in M^-$, and take
+$y'\in M^+$ and a vertex $p$ of $A^+(x)$ in $A'(x)$. The path $y',y,x,p$ is minimal, because $y'\to y\to x\to p$, and the other arcs are $x\to y'$, $p\to
+y'$ and $p\to y$. So $S_2$ covers $M^-$.
+
+\subsection*{Case 3} What remains is that $M$ is empty and that each of the numbers $a$ and $z$ is $1$ or $3$.
+
+(a) Let $a=z=1$, $A=\{p\}$ and $Z=\{q\}$. Then $x\to p$ and $q\to x$ for all $x\in X$ by Lemma~\ref{lem:nonempty}, and $X$ has $n-2\ge2$ vertices. We take
+$S_1=\{p,q\}$ and $S_2=X$. The set $S_1$ covers $X$ by (C1). For $S_2$ let $x$ and $x'$ be vertices of $X$ with $x\to x'$. The path $x',p,q,x$ is minimal,
+because $x'\to p\to q\to x$, and the other arcs are $q\to x'$, $x\to p$ and $x\to x'$. So $S_2$ covers $p$ and $q$.
+
+(b) Suppose that $a=3$ and that $A^+(x)$ has only one vertex for some $x\in X$. We take $S_1=A'(x)\cup Z^*(x)\cup X$ and $S_2=A^*(x)\cup Z'(x)$. The set
+$S_1$ covers $A$ by (P1). It contains $x$ and a vertex of $A^+(x)$, so it covers $Z^-(x)$ by (C4), and then $Z$ by (P2). The set $S_2$ covers $Z$ by (P1). It
+contains the vertex $s$ of $A^*(x)$ and a vertex of $Z$. So it covers $X$ by (C1), and $A$ by (C2) and (P4). If $z=3$ and $Z^-(x)$ has only one vertex for
+some $x\in X$, we take the dual sets.
+
+(c) Let $a=z=3$, and suppose that we are not in case (b). Let $x$ be any vertex of $X$. Then $A^+(x)$ and $Z^-(x)$ have at least two vertices each. So we
+can write $A=\{r,p,p'\}$ with $r\to p\to p'\to r$ and $p,p'\in A^+(x)$, and $Z=\{t,q,q'\}$ with $t\to q'\to q\to t$ and $q,q'\in Z^-(x)$. We take
+$S_1=\{x,p,q\}$ and $S_2=\{p',r,q',t\}\cup(X\setminus\{x\})$. The set $S_1$ covers $X$ by (C1), $A^+(x)$ by (C4*) and $Z^-(x)$ by (C4). If $r$ is not in
+$A^+(x)$, then $r\to x$, and
+\begin{equation}\label{eq:r}
+  p,\ p',\ r,\ x
+\end{equation}
+is a minimal path, because $p\to p'\to r\to x$, and the other arcs are $r\to p$, $x\to p$ and $x\to p'$. So $S_1$ covers $r$. Dually, if $t$ is not in
+$Z^-(x)$, then $x,t,q',q$ is a minimal path, and $S_1$ covers $t$. The set $S_2$ contains two vertices of each of the directed triangles $T[A]$ and $T[Z]$. So
+it covers $A$ and $Z$, and it covers $X$ by (C1).
+
+(d) Now one of the numbers $a$ and $z$ is $3$ and the other one is $1$, and we are not in case (b). By duality let $a=3$ and $Z=\{q\}$.
+Then $q\to x$ for all $x\in X$ by Lemma~\ref{lem:nonempty}, and $A^+(x)$ has at least two vertices for all $x\in X$.
+
+Suppose first that every vertex of $A$ is dominated by some vertex of $X$. We take $S_1=X\cup\{q\}$ and $S_2=A$. By (C4*) the set $S_1$ covers $A^+(x)$ for all
+$x\in X$, so it covers $A$. For $S_2$ let $x\in X$, and take $w,w'\in A^+(x)$ with $w'\to w$. The path $w,q,x,w'$ is minimal, because $w\to q\to x\to w'$, and
+the other arcs are $x\to w$, $w'\to q$ and $w'\to w$. So $S_2$ covers $q$ and $X$.
+
+Suppose now that there is a vertex $r\in A$ that is dominated by no vertex of $X$. Then $A^+(x)=A\setminus\{r\}$ and $r\to x$ for all $x\in X$. We write
+$A=\{r,p,p'\}$ with $r\to p\to p'\to r$, and take $S_1=\{p\}\cup X$ and $S_2=\{p',r,q\}$. The set $S_1$ covers $q$ by (C4), and it covers $p'$ and $r$, because
+\eqref{eq:r} is a minimal path. The set $S_2$ contains two vertices of the directed triangle $T[A]$. So it covers $A$, and it covers $X$ by (C1).
+
+This completes the proof of Theorem~\ref{thm:split}.\qed
+
+\section{Interval sets through a given vertex}\label{sec:through}
+
+\begin{proof}[Proof of Theorem~\ref{thm:through}]
+We use induction on $n$. Let $v$ be a vertex of the strong tournament $T$. For $n=1$ there is nothing to prove, and for $n=3$ any two vertices form an
+interval set. If $n\ge5$ is odd, we add $v$ to an interval set with at most $(n-1)/2$ vertices, which exists by Corollary~\ref{cor:half}. If $n=4$, then $v$
+lies in one of the two disjoint interval sets of Theorem~\ref{thm:split}. An interval set of $T$ has at least two vertices, so both sets have exactly two.
+
+Let $n\ge6$ be even. If $T-v$ is strong, then it has an interval set with at most $\lfloor(n-1)/2\rfloor=n/2-1$ vertices by Corollary~\ref{cor:half}. Together
+with $v$ this is an interval set of $T$.
+
+If $T-v$ is not strong, then $X=\{v\}$ is a minimal cut. We use the notation of Section~\ref{sec:cuts} with $x=v$. Take $p\in A^+(v)$ and $q\in Z^-(v)$. By
+induction there is an interval set $S_A$ of $T[A]$ that contains $p$ and has at most $\lceil a/2\rceil$ vertices, and an interval set $S_Z$ of $T[Z]$ that
+contains $q$ and has at most $\lceil z/2\rceil$ vertices. Let $A_0$ be the set $A^*(v)$ of Lemma~\ref{lem:parts} if $a\le3$, and an interval set of $T[A]$ with at
+most $\lfloor a/2\rfloor$ vertices (Corollary~\ref{cor:half}) if $a\ge4$. In both cases $A_0$ has at most $\lfloor a/2\rfloor$ vertices, and (P2) holds with $A_0$ in place of $A^*(v)$. Let
+$Z_0$ be the dual set, with at most $\lfloor z/2\rfloor$ vertices. The following sets are interval sets of $T$.
+\begin{enumerate}
+\item[(I1)] $\{v\}\cup S_A\cup S_Z$.
+\item[(I2)] $\{v\}\cup S_A\cup Z_0$, if every vertex of $M$ dominates $v$.
+\item[(I3)] $\{v\}\cup A_0\cup S_Z$, if $v$ dominates every vertex of $M$.
+\end{enumerate}
+Indeed (I1) covers $A$ and $Z$. Every vertex of $M$ dominates $v$ and is covered by (C4), or it is dominated by $v$ and is covered by (C4*). The set (I2) covers
+$A$. By (C4) it covers $M$ and $Z^-(v)$. Since it contains $v$, it covers $Z$ by (P2). The set (I3) is dual to (I2).
+
+Let $\alpha$ and $\zeta$ be the remainders of $a$ and $z$ modulo $2$, and let $\mu=|M|$. Then $n=a+z+\mu+1$. The set (I1) has at most $1+(a+\alpha)/2+(z+\zeta)/2$
+vertices. This is $n/2+(\alpha+\zeta+1-\mu)/2$, and it is at most $n/2$ if $\mu\ge\alpha+\zeta+1$. Otherwise $\mu\le\alpha+\zeta-1$, because $n$ is even, and so $\mu$
+and $\alpha+\zeta+1$ are both even or both odd. Then either $\mu=0$ and one of the numbers $\alpha$ and $\zeta$ is $1$ and the other one is $0$, or
+$\mu=\alpha=\zeta=1$. In both cases $\mu=\alpha+\zeta-1$. So (I2) has at most $1+(a+\alpha)/2+(z-\zeta)/2=n/2+(\alpha-\zeta+1-\mu)/2=n/2+1-\zeta$ vertices, and in
+the same way (I3) has at most $n/2+1-\alpha$ vertices. If $\mu=0$, we take (I2) if $\zeta=1$, and (I3) if $\alpha=1$. If $\mu=1$, we take (I2) if the vertex of $M$
+dominates $v$, and (I3) if it is dominated by $v$.
+\end{proof}
+
+\section{Sharp examples}\label{sec:sharp}
+
+Let $n=4\ell+j$ with $\ell\ge1$ and $0\le j\le3$. We arrange $n$ vertices in a row from left to right. The row begins with $\ell$ blocks
+$B_1,\dots,B_\ell$, where $B_i$ consists of the vertices $a_i,b_i,c_i,d_i$ in this order. If $j$ is odd, the block $B_1$ gets one more vertex $e$ between
+$c_1$ and $d_1$. If $j\ge2$, two more vertices $f$ and $g$ follow after $B_\ell$. In the tournament $T_n$ all arcs go from left to right, except the
+following \emph{back arcs}:
+\[
+  d_i\to a_i\ \ (1\le i\le\ell),\qquad a_{i+1}\to d_i\ \ (1\le i<\ell),\qquad g\to d_\ell\ \ (\text{if }j\ge2).
+\]
+Figure~\ref{fig:sharp} shows $T_{11}$, and $T_6$ is the tournament in Figure~\ref{fig:six}. For $j=0$ these are the tournaments in \cite[Theorem
+10]{AMMNS}, and for them Lemma~\ref{lem:free} and the first part of the proof below are known from there.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=stealth]
+\foreach \i/\lab in {1/a_1,5/d_1,6/a_2,9/d_2,11/g}
+  \node[circle,draw,fill=black!25,minimum size=7mm,inner sep=0pt] (v\i) at (1.35*\i,0) {$\lab$};
+\foreach \i/\lab in {2/b_1,3/c_1,4/e,7/b_2,8/c_2,10/f}
+  \node[circle,draw,minimum size=7mm,inner sep=0pt] (v\i) at (1.35*\i,0) {$\lab$};
+\draw[->] (v5) to[bend right=30] (v1);
+\draw[->] (v6) -- (v5);
+\draw[->] (v9) to[bend right=30] (v6);
+\draw[->] (v11) to[bend right=40] (v9);
+\end{tikzpicture}
+\caption{The back arcs of $T_{11}$. The gray vertices form an interval set, and the white vertices are the free vertices.}
+\label{fig:sharp}
+\end{figure}
+
+The tournament $T_n$ is strong. In each block we can go from $a_i$ to the right through all vertices, and $d_i\to a_i$ leads back. The arcs
+$a_i\to a_{i+1}\to d_i$ connect neighboring blocks in both directions, and $d_\ell\to f\to g\to d_\ell$.
+
+We call the vertices $b_i$, $c_i$, $e$ and $f$ \emph{free}. They lie on no back arc. A back arc $w\to u$ \emph{jumps over} the vertices between $u$ and
+$w$ in the row. The back arc $d_i\to a_i$ jumps over the free vertices of $B_i$ and over nothing else, $g\to d_\ell$ jumps over $f$, and
+$a_{i+1}\to d_i$ jumps over no vertex. So exactly one back arc jumps over each free vertex $v$. We call it $w_v\to u_v$.
+
+\begin{lemma}\label{lem:free}
+If a free vertex $v$ is an inner vertex of a minimal path in $T_n$, then this path is $u_v,v,w_v$.
+\end{lemma}
+
+\begin{proof}
+Let $u$ be the vertex before $v$ on the path, and $w$ the vertex after $v$. Since $v$ lies on no back arc, $u$ is to the left of $v$ and $w$ is
+to the right of $v$. The path is minimal, so $w\to u$. This is a back arc that jumps over $v$. Hence $u=u_v$ and $w=w_v$.
+
+Suppose that there is a vertex $u'$ before $u$ on the path. Then $v\to u'$, and so $u'$ is to the right of $v$. Now $u'\to u$ is a back arc that jumps
+over $v$, and $u'=w_v=w$. This is impossible, because the vertices of a path are distinct. Dually there is no vertex after $w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Let $S$ be an interval set of $T_n$. By Lemma~\ref{lem:free} the set $S$ contains every free vertex $v$ or both $u_v$ and $w_v$. So for every
+block $B_i$ it contains $a_i$ and $d_i$, or all free vertices of $B_i$, and there are at least two of them. If $j\ge2$, then $S$ also contains
+$f$ or $g$. Therefore $|S|\ge2\ell+\lfloor j/2\rfloor=\lfloor n/2\rfloor$.
+
+If $n$ is even, then $\lceil n/2\rceil=\lfloor n/2\rfloor$, and the second statement follows from the first one. If $n$ is odd, then $B_1$ has the three free
+vertices $b_1,c_1,e$. An interval set $S$ with $b_1\in S$ contains also $a_1$ and $d_1$, or $c_1$ and $e$. So it contains at least three
+vertices of $B_1$, and $|S|\ge\lfloor n/2\rfloor+1=\lceil n/2\rceil$.
+\end{proof}
+
+\section{Hull sets of bipartite tournaments}\label{sec:hull}
+
+Let $B$ be a bipartite tournament with the parts $P$ and $Q$. If $u\to v\to w$, then $u$ and $w$ lie in the same part and are not joined by an
+arc. So $u,v,w$ is a minimal path, and we have the following rule.
+\begin{enumerate}
+\item[(H)] If $u\to v\to w$, then every convex set that contains $u$ and $w$ also contains $v$.
+\end{enumerate}
+
+\begin{lemma}\label{lem:strong}
+If $B$ is strong, then any two vertices of $B$ form a hull set.
+\end{lemma}
+
+\begin{proof}
+Let $S$ be a convex set with at least two vertices, and suppose that the set $R$ of the other vertices is not empty. A shortest path of $B$ between
+two vertices of $S$ is minimal, so it lies in $S$. Hence $B[S]$ is strong. In particular, it has arcs from $P$ to $Q$ and arcs from $Q$ to $P$.
+
+By (H) a vertex in $R$ cannot be dominated by a vertex of $S$ and dominate another one. So $R$ is the disjoint union of the set $R_1$ of the
+vertices that are dominated by all vertices of $S$ in the other part, and the set $R_2$ of the vertices that dominate all vertices of $S$ in the other
+part. Since $B$ is strong, an arc leads from $S$ to $R$, and from its end a path leads back to $S$. This path starts in $R_1$, and its last vertex before
+it reaches $S$ is in $R_2$. So it contains an arc $w\to w'$ with $w\in R_1$ and $w'\in R_2$. By symmetry let $w\in P$ and $w'\in Q$. Take an arc
+$p\to q$ of $B[S]$ with $p\in P$ and $q\in Q$. Then $q\to w\to w'\to p$. The path $q,w,w',p$ is minimal, because $q,w'$ and $w,p$ are pairs of vertices in
+the same part, and $p\to q$. So $w\in S$, a contradiction.
+\end{proof}
+
+Let $C_1,\dots,C_r$ be the strong components of $B$, numbered such that no arc goes from a later to an earlier component. So a vertex dominates all
+vertices of later components that lie in the other part. A component is \emph{trivial} if it has only one vertex. The other components are strong
+bipartite tournaments and meet both parts. A source or a sink forms a trivial component.
+
+\begin{lemma}\label{lem:component}
+Let $C$ be a component that is not trivial, and let $H$ be a convex set that contains a vertex $x\in C$ and another vertex $x'$ in the same part as $x$.
+Then $H$ contains all vertices of $C$.
+\end{lemma}
+
+\begin{proof}
+If $x'\in C$, we use Lemma~\ref{lem:strong} for $B[C]$, because minimal paths of $B[C]$ are minimal paths of $B$. If $x'$ lies in a later component, let
+$v\in C$ be a vertex that $x$ dominates. Then $x\to v\to x'$, so $v\in H$ by (H), and we use Lemma~\ref{lem:strong} for $x$ and $v$. If $x'$ lies
+in an earlier component, the proof is dual.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hull}]
+A source or a sink is never an inner vertex of a path. So all vertices except one vertex of $F$ form a convex set, and every hull set contains $F$. A
+single vertex is a convex set, too. So the hull number is at least $|F|$ and at least $2$.
+
+(a) Let $F$ be empty. If $B$ is strong, we use Lemma~\ref{lem:strong}. Otherwise $C_1$ and $C_r$ are not trivial, because the vertex of a trivial first
+component is a source, and that of a trivial last component is a sink. Let $H$ be the hull of two vertices, one in $P\cap C_1$ and one in $P\cap C_r$. By
+Lemma~\ref{lem:component} it contains $C_1$ and $C_r$. Every other vertex is dominated by a vertex of $C_1$ and dominates a vertex of $C_r$, so it is in $H$
+by (H).
+
+(b) If $F$ contains all vertices, there is nothing to prove. Otherwise let $P$ be the part that contains a source $p$ and a sink $p'$. By (H) the
+hull of $F$ contains every $v\in Q$, because $p\to v\to p'$. A vertex of $P$ outside $F$ is dominated by a vertex of $Q$ and dominates another one, so it is in
+the hull, too.
+
+(c) Now $F$ is not empty. By duality and symmetry we may assume that $P$ contains a source $p$. Then all sources are in $P$, and no sink is in $P$. A path
+between two vertices of $F$ starts at a source in $P$ and ends at a sink in $Q$, and the source dominates the sink. So a minimal path between two vertices
+of $F$ has no inner vertex, and $F$ is convex. Since there are vertices outside $F$, the hull number is at least $|F|+1$.
+
+Let $C_j$ be the last component that meets $P$, and let $x\in P\cap C_j$. If $x$ were a source, then $C_j=\{x\}$, and all vertices of $Q$ would lie in later
+components than all vertices of $P$. So all arcs would go from $P$ to $Q$, and $F$ would contain all vertices. Hence $x$ is not in $F$. Let $H$ be the hull of
+$F\cup\{x\}$. Let $v\in Q$ be a vertex that is not a sink. It dominates a vertex of $P$, so it lies in one of the components $C_1,\dots,C_j$. If $v\in C_j$, then
+$C_j$ is not trivial, and $v\in H$ by Lemma~\ref{lem:component} with $x'=p$. Otherwise $p\to v\to x$, and $v\in H$ by (H). So $H$ contains $Q$, and
+as in (b) it contains $P$. Hence $F\cup\{x\}$ is a hull set with $|F|+1$ vertices.
+\end{proof}
+
+\section{Remarks}\label{sec:open}
+
+\subsection*{An algorithm}
+
+The proof of Theorem~\ref{thm:split} gives an algorithm with polynomial running time that finds two disjoint interval sets, and for each of them and every
+vertex outside of it a minimal path that contains this vertex. To find a minimal cut, one starts with the complement of two vertices and takes out vertices
+one by one, as long as the rest is a cut. Then one goes on with $T[A]$ and $T[Z]$. This takes $O(n)$ steps, because $A$ and $Z$ are disjoint. The interval
+number itself cannot be computed in polynomial time unless P = NP \cite[Theorem 14]{AMMNS}.
+
+\subsection*{Shortest paths}
+
+If only shortest paths are allowed in the definition of an interval set, as in \cite{AMMP}, then $\lfloor n/2\rfloor$ vertices are not always enough. Take
+the vertices $1,2,3,4,5$, and let all arcs go from left to right except $4\to1$ and $5\to2$. For minimal paths $\{2,3\}$ is an interval set, because $3,5,2$
+and $3,4,1,2$ are minimal. For shortest paths one can check that no two vertices are enough. Among all strong tournaments with $4\le n\le10$ vertices only three
+need more than $\lfloor n/2\rfloor$ vertices for shortest paths, two with $n=5$ and one with $n=7$. We do not know whether $\lfloor n/2\rfloor$ vertices are always
+enough for shortest paths if $n\ge8$.
+
+\section{Programs}
+
+Two programs in Python accompany this paper as ancillary files. They need no packages and run in less than a minute each. The program \file{verify.py} knows
+only the definitions. It checks Theorems~\ref{thm:split} and~\ref{thm:through} and the remark on shortest paths for $n\le7$, Lemma~\ref{lem:free} and
+Theorem~\ref{thm:sharp} for $n\le14$, Theorem~\ref{thm:hull} for all bipartite tournaments with at most $7$ vertices, and the examples. The program
+\file{second\_check.py} shares no code with it. It consists of the proofs of Theorems~\ref{thm:split}, \ref{thm:through} and~\ref{thm:hull}, written as
+algorithms. For a given graph it builds the sets together with the minimal paths that the proof names, and then it tests these paths against the definition.
+It does this for small graphs, for random strong tournaments with up to $60$ vertices and for random bipartite tournaments with up to $24$ vertices, and every
+case of the proofs occurs. The numbers for shortest paths in Section~\ref{sec:open} come from a third program, \file{larger\_orders.cpp}, and from lists of strong
+tournaments from the package nauty \cite{MP}. The same run confirms Theorem~\ref{thm:split} for $n\le10$. No computation is used in the proofs.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes full responsibility for the
+contents.
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{AMMNS}
+J. Ara\'ujo, A. K. Maia, T. Marcilon, N. Nisse, and R. M. Sampaio, The monophonic directed convexities, preprint, version 1, 10 November
+2026. \href{https://arxiv.org/abs/2611.14191v1}{arXiv:2611.14191v1}.
+
+\bibitem{AMMP}
+J. Ara\'ujo, A. K. Maia, P. P. Medeiros, and L. Penso, On the hull and interval numbers of oriented graphs, \emph{Discrete Appl. Math.} \textbf{387}
+(2026), 76-91. \href{https://arxiv.org/abs/2210.01598}{arXiv:2210.01598}.
+
+\bibitem{CCJ}
+I. C. Capozzoli, Y. S. Couto, and E. Junchaya, Interval number for tournaments in $P_3$-convexity, preprint, version 1, 18 September 2026.
+\href{https://arxiv.org/abs/2609.22640v1}{arXiv:2609.22640v1}.
+
+\bibitem{MP}
+B. D. McKay and A. Piperno, Practical graph isomorphism, II, \emph{J. Symbolic Comput.} \textbf{60} (2014), 94-112.
+\href{https://arxiv.org/abs/1301.1493}{arXiv:1301.1493}.
+
+\bibitem{OMR}
+\file{open-math-results}, public collection of proofs by the GitHub user \file{kolinhuang0427}, folders \file{araujo-2611.14191-bipartite-hull} and
+\file{araujo-2611.14191-strong-monophonic-interval}, added on 28 November 2026 with commit \file{4b2f97a9}.
+\url{https://github.com/kolinhuang0427/open-math-results}.
+
+\end{thebibliography}
+
+\end{document}

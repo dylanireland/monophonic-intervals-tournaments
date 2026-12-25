@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Strong tournaments split into two monophonic interval sets, and hull sets of bipartite tournaments"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  A directed path is minimal if no arc goes from one of its vertices to a later one that is not the next. A set of
+  vertices is an interval set if every other vertex lies on a minimal path between two vertices of the set. This
+  repository has a paper that proves that the vertex set of every strong tournament with n >= 4 vertices is the union of
+  two disjoint interval sets. So there is an interval set with at most floor(n/2) vertices, which answers a question of
+  Araujo, Maia, Marcilon, Nisse and Sampaio, and this bound is best possible for every n. The paper also determines the
+  least size of a monophonic hull set of a bipartite tournament. Two programs check the results for small graphs and
+  carry out the proofs. Not peer reviewed. The programs are under the MIT License. The paper and the text are under the
+  Creative Commons Attribution 4.0 International License (CC BY 4.0).
+keywords:
+  - tournament
+  - strong tournament
+  - bipartite tournament
+  - monophonic convexity
+  - interval number
+  - hull number
